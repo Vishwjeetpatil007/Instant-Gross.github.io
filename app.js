@@ -545,6 +545,31 @@
       return res.json();
     },
 
+    initMobileNav() {
+      const header = document.querySelector(".head");
+      const nav = document.getElementById("navMenu");
+      if (!header || !nav) return;
+
+      let toggle = document.getElementById("nav-toggle");
+      if (!toggle) {
+        toggle = document.createElement("div");
+        toggle.id = "nav-toggle";
+        toggle.className = "nav-toggle";
+        toggle.innerHTML = "<div></div><div></div><div></div>";
+        header.insertBefore(toggle, nav);
+      }
+
+      if (!toggle.dataset.bound) {
+        toggle.dataset.bound = "1";
+        toggle.addEventListener("click", () => {
+          nav.classList.toggle("open");
+        });
+        nav.addEventListener("click", (e) => {
+          if (e.target.tagName === "A") nav.classList.remove("open");
+        });
+      }
+    },
+
     initChatbotWidget() {
       const pathName = window.location.pathname.toLowerCase();
       if (pathName.endsWith("admin.html") || document.getElementById("ig-chat-launcher")) return;
@@ -685,8 +710,12 @@
   };
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => window.IGStore.initChatbotWidget());
+    document.addEventListener("DOMContentLoaded", () => {
+      window.IGStore.initMobileNav();
+      window.IGStore.initChatbotWidget();
+    });
   } else {
+    window.IGStore.initMobileNav();
     window.IGStore.initChatbotWidget();
   }
 })();

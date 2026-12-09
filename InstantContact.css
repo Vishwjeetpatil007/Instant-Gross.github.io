@@ -291,3 +291,87 @@ input[type="radio"]{
   cursor: pointer;
 }
 
+.nav-toggle {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  margin-right: 16px;
+}
+
+.nav-toggle div {
+  width: 28px;
+  height: 3px;
+  background-color: white;
+  border-radius: 2px;
+}
+
+@media (max-width: 768px) {
+  .head {
+    position: relative;
+  }
+  .nav-toggle {
+    display: flex;
+  }
+  .navhome {
+    display: none;
+    position: absolute;
+    top: 84px;
+    left: 0;
+    right: 0;
+    background-color: #4CAF50;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px 20px;
+    margin-right: 0;
+    z-index: 1000;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2);
+  }
+  .navhome.open {
+    display: flex;
+  }
+  .order, .order1 {
+    margin-left: 0;
+    text-align: center;
+    font-size: 24px;
+  }
+  .des, .des1 {
+    text-align: center;
+    padding: 0 10px;
+  }
+  .field {
+    width: 92%;
+    max-width: 600px;
+    box-sizing: border-box;
+    padding: 16px;
+  }
+  input, textarea, #co {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  input[type="radio"] {
+    width: 18px;
+  }
+  .contacts {
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .footcontainer {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 20px;
+    padding: 16px;
+  }
+  .footcontainer div {
+    height: auto;
+    width: 100%;
+    max-width: 300px;
+  }
+  .footer-bottom {
+    margin-top: 20px;
+  }
+}
+

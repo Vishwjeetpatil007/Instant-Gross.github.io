@@ -53,7 +53,7 @@
         grid.innerHTML = veggies
           .map(
             (v) =>
-              `<p><img src="${v.image}" alt="${v.name}" width="150" height="150" onerror="this.src='IG-group2.jpg'"><br>${v.name}<br>Rs.${v.price}-${v.unit}<br><small style="color:#4CAF50;">In Warehouse: ${v.stockQty !== undefined ? v.stockQty : 50} ${v.unit}</small><br><a href="InstantContact.html?vegId=${encodeURIComponent(v.id)}" class="buy">Buy</a></p>`
+              `<p><img src="${v.image}" alt="${v.name}" width="150" height="150" loading="lazy" onerror="this.src='IG-group2.jpg'"><br>${v.name}<br>Rs.${v.price}-${v.unit}<br><small style="color:#4CAF50;">In Warehouse: ${v.stockQty !== undefined ? v.stockQty : 50} ${v.unit}</small><br><a href="InstantContact.html?vegId=${encodeURIComponent(v.id)}" class="buy">Buy</a></p>`
           )
           .join("");
       })();

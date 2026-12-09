@@ -212,3 +212,74 @@ a:hover{
     height: 225px;
     border-radius: 10px;
 }
+
+.nav-toggle {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  margin-right: 16px;
+}
+
+.nav-toggle div {
+  width: 28px;
+  height: 3px;
+  background-color: white;
+  border-radius: 2px;
+}
+
+@media (max-width: 768px) {
+  .head {
+    position: relative;
+  }
+  .nav-toggle {
+    display: flex;
+  }
+  .navhome {
+    display: none;
+    position: absolute;
+    top: 84px;
+    left: 0;
+    right: 0;
+    background-color: #4CAF50;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px 20px;
+    margin-right: 0;
+    z-index: 1000;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2);
+  }
+  .navhome.open {
+    display: flex;
+  }
+  .wel {
+    font-size: 24px;
+    text-align: center;
+    padding: 0 10px;
+  }
+  .quote {
+    margin-left: 0;
+    text-align: center;
+    font-size: 14px;
+    padding: 0 10px;
+  }
+  .hero1, .hero2 {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .COF, .CEO {
+    margin: 10px 12px;
+    font-size: 1rem;
+  }
+  .hero5 {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 0 10px;
+  }
+  .hero5 img {
+    width: 46%;
+    height: 150px;
+    object-fit: cover;
+  }
+}
