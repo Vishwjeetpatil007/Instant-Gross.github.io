@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="InstantContact.css" />
+    <title>Contact-Us</title>
+  </head>
+  <body>
+    <header class="head">
+      <div>
+        <img src="IG-group2.jpg" alt="logo" class="logo" />
+      </div>
+      <div class="nav-toggle" id="nav-toggle">
+        <div></div>
+        <div></div>
+        <div></div>
+      </div>
+      <nav class="navhome" id="navMenu">
+        <a href="index.html">Home</a>
+        <a href="InstantAbout.html">About</a>
+        <a href="InstantService.html">Service</a>
+        <a href="InstantContact.html">Contact</a>
+      </nav>
+    </header>
+    <section class="hero">
+      <div>
+        <p class="order">Place your order</p>
+        <br />
+        <p class="des">-IG-group will delivered instantly-</p>
+        <hr />
+        <hr />
+      </div>
+    </section>
+
+<form id="orderForm">
+  <fieldset class="field">
+    <label class="nlab">Customer Name:</label>
+    <input type="text" name="cname" placeholder="enter your name" required />
+    <br /><br />
+
+    <label>Mobile Number:</label>
+    <input type="tel" name="cmob" placeholder="enter mobile number" required />
+    <br /><br />
+
+    <label>Customer Address:</label>
+    <textarea name="cadd" placeholder="enter your address" rows="1" cols="50"></textarea>
+    <br /><br />
+
+    <label for="co">Vegetable:</label>
+    <select name="cveg" id="co"></select>
+    <br /><br />
+
+    <label>Quantity in KG:</label>
+    <input type="number" name="ckg" id="ckg" min="0.5" step="0.5" placeholder="ex.,0.5,1.0,1.5 etc" />
+    <br /><br />
+
+    <label>Quantity in Bunch:</label>
+    <input type="number" name="cbunch" id="cbunch" min="0" step="1" placeholder="how many bunch you required" />
+    <br /><br />
+
+    <p id="totalEstimate" style="font-weight:bold; color:#2e4e1c; margin: 4px 0 12px;"></p>
+
+    <label>Payment Type:</label>
+    <input type="radio" id="online" name="payment" value="online" required />
+    <label for="online">Online (QR)</label>
+
+    <input type="radio" id="cash" name="payment" value="cash" required />
+    <label for="cash">Cash</label>
+
+    <div id="qrPaymentBox" style="display:none; margin-top:14px; padding:14px; border:2px dashed #4CAF50; border-radius:12px; background:#ffffff; text-align:center;">
+      <p style="margin:0 0 8px; font-weight:bold; color:#2e4e1c;">Scan QR Code to Pay</p>
+      <div id="qrImageArea"></div>
+      <p id="qrAmountText" style="margin:8px 0; font-weight:bold; color:#218838;"></p>
+      <label for="txnId" style="font-size:15px;">UPI Transaction / UTR ID:</label><br />
+      <input type="text" id="txnId" name="txnId" placeholder="enter 12-digit UTR / Ref ID" style="margin-top:6px;" />
+    </div>
+
+    <br /><br />
+    <div class="buttons">
+      <button class="bt1" type="submit">Place Order</button>
+      <a href="index.html" class="bt2 anchor2">Cancel</a>
+    </div>
+    <p id="orderStatus" style="display:none; color:#218838; font-weight:bold; text-align:center; margin-top:10px;"></p>
+  </fieldset>
+</form>
+
+<script src="app.js"></script>
+<script>
+  IGStore.renderNavAuth();
+
+  const orderForm = document.getElementById("orderForm");
+  const vegSelect = document.getElementById("co");
+  const kgInput = document.getElementById("ckg");
+  const bunchInput = document.getElementById("cbunch");
+  const totalEstimate = document.getElementById("totalEstimate");
+  const qrBox = document.getElementById("qrPaymentBox");
+  const qrImageArea = document.getElementById("qrImageArea");
+  const qrAmountText = document.getElementById("qrAmountText");
+  const txnInput = document.getElementById("txnId");
+
+  // Populate vegetables from IGStore
+  (async function () {
+    const veggies = await IGStore.getVeggies();
+    vegSelect.innerHTML = veggies
+      .map((v) => `<option value="${v.id}" data-name="${v.name}" data-price="${v.price}" data-unit="${v.unit}">${v.name} (Rs.${v.price}/${v.unit} | Stock: ${v.stockQty !== undefined ? v.stockQty : 50} ${v.unit})</option>`)
+      .join("");
+
+    // Pre-select vegetable if ?vegId=... or ?veg=... passed from Home page
+    const urlParams = new URLSearchParams(window.location.search);
+    const preVegId = urlParams.get("vegId");
+    const preVeg = urlParams.get("veg");
+    if (preVegId) {
+      vegSelect.value = preVegId;
+    } else if (preVeg) {
+      const match = Array.from(vegSelect.options).find(
+        (opt) => (opt.dataset.name || "").toLowerCase() === preVeg.toLowerCase()
+      );
+      if (match) vegSelect.value = match.value;
+    }
+    calcTotal();
+  })();
+
+  // Auto-fill logged-in customer details
+  const session = IGStore.getSession();
+  if (session && session.role === "customer") {
+    orderForm.cname.value = session.name || "";
+    orderForm.cmob.value = session.phone || "";
+    orderForm.cadd.value = session.address || "";
+  }
+
+  function calcTotal() {
+    const opt = vegSelect.options[vegSelect.selectedIndex];
+    if (!opt) return 0;
+    const price = Number(opt.dataset.price || 0);
+    const unit = (opt.dataset.unit || "kg").toLowerCase();
+    const kg = Number(kgInput.value || 0);
+    const bunch = Number(bunchInput.value || 0);
+    let total = 0;
+    if (unit === "bunch") {
+      total = price * (bunch || kg || 1);
+    } else {
+      total = price * (kg || bunch || 1);
+    }
+    totalEstimate.textContent = "Estimated Total: Rs. " + total;
+    qrAmountText.textContent = "Amount to Pay: Rs. " + total;
+    return total;
+  }
+
+  async function renderQRBox() {
+    const cfg = await IGStore.getQRConfig();
+    const total = calcTotal();
+    const upiUri = `upi://pay?pa=${encodeURIComponent(cfg.upiId || "instantgross@upi")}&pn=${encodeURIComponent(cfg.merchantName || "Instant-Gross")}&am=${total}&cu=INR`;
+
+    if (cfg.qrImage) {
+      qrImageArea.innerHTML = `
+        <img src="${cfg.qrImage}" alt="Payment QR Code" style="max-width:200px; max-height:200px; border-radius:10px; border:1px solid #4CAF50;" />
+        <p style="margin:6px 0 0; font-size:13px; color:#555;">Pay to: <strong>${cfg.merchantName}</strong> (${cfg.upiId})</p>
+      `;
+    } else {
+      qrImageArea.innerHTML = `
+        <div style="display:inline-block; padding:12px; border:1px solid #4CAF50; border-radius:10px; background:#fafff5;">
+          <svg width="140" height="140" viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" aria-label="UPI QR Placeholder">
+            <rect width="140" height="140" fill="#fff"/>
+            <rect x="10" y="10" width="36" height="36" fill="none" stroke="#111" stroke-width="6"/>
+            <rect x="20" y="20" width="16" height="16" fill="#111"/>
+            <rect x="94" y="10" width="36" height="36" fill="none" stroke="#111" stroke-width="6"/>
+            <rect x="104" y="20" width="16" height="16" fill="#111"/>
+            <rect x="10" y="94" width="36" height="36" fill="none" stroke="#111" stroke-width="6"/>
+            <rect x="20" y="104" width="16" height="16" fill="#111"/>
+            <rect x="58" y="16" width="10" height="10" fill="#111"/>
+            <rect x="72" y="28" width="10" height="10" fill="#111"/>
+            <rect x="58" y="58" width="24" height="24" fill="#4CAF50"/>
+            <rect x="94" y="64" width="14" height="14" fill="#111"/>
+            <rect x="64" y="94" width="12" height="12" fill="#111"/>
+            <rect x="88" y="94" width="30" height="12" fill="#111"/>
+            <rect x="94" y="114" width="24" height="16" fill="#111"/>
+          </svg>
+          <p style="margin:6px 0 0; font-size:13px; color:#555;">Pay to: <strong>${cfg.merchantName}</strong> (${cfg.upiId})</p>
+          <a href="${upiUri}" style="display:inline-block; margin-top:6px; font-size:13px; color:#0d6efd; text-decoration:underline;">Open in UPI App</a>
+        </div>
+      `;
+    }
+  }
+
+  vegSelect.addEventListener("change", () => {
+    calcTotal();
+    if (document.getElementById("online").checked) renderQRBox();
+  });
+  kgInput.addEventListener("input", () => {
+    calcTotal();
+    if (document.getElementById("online").checked) renderQRBox();
+  });
+  bunchInput.addEventListener("input", () => {
+    calcTotal();
+    if (document.getElementById("online").checked) renderQRBox();
+  });
+
+  document.querySelectorAll('input[name="payment"]').forEach((radio) => {
+    radio.addEventListener("change", () => {
+      if (document.getElementById("online").checked) {
+        renderQRBox();
+        qrBox.style.display = "block";
+        txnInput.required = true;
+      } else {
+        qrBox.style.display = "none";
+        txnInput.required = false;
+      }
+    });
+  });
+
+  calcTotal();
+
+  orderForm.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    const opt = vegSelect.options[vegSelect.selectedIndex];
+    const total = calcTotal();
+    const paymentType = document.querySelector('input[name="payment"]:checked').value;
+    const savedOrder = await IGStore.placeOrder({
+      customerName: this.cname.value.trim(),
+      mobile: this.cmob.value.trim(),
+      address: this.cadd.value.trim(),
+      vegetable: opt ? opt.dataset.name : this.cveg.value,
+      qtyKg: this.ckg.value,
+      qtyBunch: this.cbunch.value,
+      totalAmount: total,
+      paymentType: paymentType,
+      transactionId: paymentType === "online" ? txnInput.value.trim() : ""
+    });
+
+    const status = document.getElementById("orderStatus");
+    const profileNote = session && session.role === "customer"
+      ? ' Track it in your <a href="profile.html" style="color:#0d6efd; text-decoration:underline;">Profile</a>.'
+      : ' <a href="login.html" style="color:#0d6efd; text-decoration:underline;">Login</a> to track orders in your profile.';
+    status.innerHTML = `Thank you, ${savedOrder.customerName}! Order <strong>${savedOrder.id}</strong> for ${savedOrder.vegetable} (Rs.${savedOrder.totalAmount}) received.${profileNote}`;
+    status.style.display = "block";
+    this.reset();
+    qrBox.style.display = "none";
+    txnInput.required = false;
+    calcTotal();
+  });
+</script>
+
+
+    <br />
+    <hr />
+
+    <section class="hero">
+      <div>
+        <p class="order1">Contact-Us</p>
+        <br />
+        <p class="des1">-IG-group will instantly helps you</p>
+        <hr />
+        <hr />
+      </div>
+    </section>
+    <br />
+    <hr />
+    <section class="hero1">
+      <p class="imp">📞Important-Contacts</p>
+      <div class="contacts">
+        <p><img src="Co-founder.jpg" alt="COF" /> 8080502598</p>
+        <p><img src="CEO.jpg" alt="CEO" /> 7385717414</p>
+        <p><img src="W-employee.jpg" alt="wemp" /> 9730657435</p>
+        <p><img src="M-employee.jpg" alt="Memp" /> 9284424789</p>
+      </div>
+    </section>
+    <hr />
+    <section class="hero2">
+      <div>
+        <address>
+          <p><time>Service Time:-6:00 AM to 9:00 PM</time></p>
+          <p>A.P Hatnoor,Tal-Tasgaon,Dis-Sangli</p>
+          <hr />
+        </address>
+      </div>
+    </section>
+    
+    <footer class="ft">
+      <div class="footcontainer">
+      <div>
+        <img src="IG-group2.jpg" alt="logo" height="100px" /><br />
+        <p style="color: white">
+          Instant Gross is your trusted local delivery service bringing fresh
+          vegetables straight from village farmers to your doorstep. Fast,
+          fresh, and reliable—we connect you with the best of nature instantly.
+        </p>
+      </div>
+      <div>
+        <p style="color: white">Quick-Links:-</p>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="InstantAbout.html">About</a></li>
+          <li><a href="InstantService.html">Service</a></li>
+          <li><a href="InstantContact.html">Contact</a></li>
+        </ul>
+      </div>
+      <div style="color: white">
+        <p>Contact-Us:-</p>
+        <p>
+          Email:- <span style="color: blueviolet">instantgross@gmail.com</span>
+        </p>
+        <p>📞:- 8080502598</p>
+        <p>📞:- 7385717414</p>
+        <p>📞:- 9730657435</p>
+        <p>📞:- 9284428789</p>
+      </div>
+      </div>
+      <br>
+       <div class="footer-bottom">
+        <hr>
+        <p>&copy;Internship Project 2025.All Rights Reserved</p>
+     </div>
+    </footer>
+  </body>
+</html>

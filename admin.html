@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard - Instance-Gross</title>
+    <link rel="stylesheet" href="auth.css" />
+  </head>
+  <body>
+    <header class="head">
+      <div>
+        <img src="IG-group2.jpg" alt="logo" class="logo" />
+      </div>
+      <nav class="navhome" id="navMenu">
+        <a href="index.html">Home</a>
+        <a href="InstantAbout.html">About</a>
+        <a href="InstantService.html">Service</a>
+        <a href="InstantContact.html">Contact</a>
+      </nav>
+    </header>
+
+    <main class="page-container">
+      <div class="header-bar">
+        <div>
+          <h1 style="margin: 0; color: #2e4e1c;">Instance-Gross Admin Dashboard</h1>
+          <p style="margin: 4px 0 0; color: #555;">
+            Buy bulk vegetables from farmers, manage warehouse stock, and distribute customer orders across villages
+          </p>
+        </div>
+        <button type="button" id="logoutBtn" class="btn-danger">Logout</button>
+      </div>
+
+      <div class="tabs" style="max-width: 780px;">
+        <button type="button" class="tab-btn active" data-panel="offersPanel">Farmer Offers (Buy)</button>
+        <button type="button" class="tab-btn" data-panel="warehousePanel">Warehouse Inventory</button>
+        <button type="button" class="tab-btn" data-panel="ordersPanel">Customer Orders</button>
+        <button type="button" class="tab-btn" data-panel="qrPanel">Payment QR</button>
+      </div>
+
+      <!-- Farmer Offers Panel -->
+      <section id="offersPanel" class="card-box">
+        <h2 style="margin-top: 0; color: #2e4e1c;">Farmer Vegetable Submissions</h2>
+        <p style="color: #555; font-size: 14px;">
+          Review farmer introductions, vegetable photos, and available bulk quantities. Click <strong>Buy for Warehouse</strong> to purchase and add to your company warehouse.
+        </p>
+        <div id="offerAdminMsg"></div>
+        <div class="table-wrap" id="farmerOffersTable"></div>
+      </section>
+
+      <!-- Warehouse Inventory Panel -->
+      <section id="warehousePanel" class="card-box" style="display: none;">
+        <div class="grid-2">
+          <div>
+            <h2 style="margin-top: 0; color: #2e4e1c;">Add Directly to Warehouse</h2>
+            <div id="vegMsg"></div>
+            <form id="addVegForm">
+              <div class="form-group">
+                <label for="vegName">Vegetable Name</label>
+                <input type="text" id="vegName" placeholder="e.g. Capsicum, Spinach" required />
+              </div>
+              <div class="grid-2" style="gap: 10px;">
+                <div class="form-group">
+                  <label for="vegPrice">Selling Price (Rs.)</label>
+                  <input type="number" id="vegPrice" min="1" placeholder="e.g. 50" required />
+                </div>
+                <div class="form-group">
+                  <label for="vegStock">Warehouse Stock Qty</label>
+                  <input type="number" id="vegStock" min="1" value="50" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="vegUnit">Unit</label>
+                <select id="vegUnit">
+                  <option value="kg">kg</option>
+                  <option value="Bunch">Bunch</option>
+                  <option value="Piece">Piece</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="vegImageFile">Upload Image (optional)</label>
+                <input type="file" id="vegImageFile" accept="image/*" />
+              </div>
+              <div class="form-group">
+                <label for="vegImageUrl">Or Image Filename / URL</label>
+                <input type="text" id="vegImageUrl" placeholder="e.g. tomatoes.jpg or https://..." />
+              </div>
+              <button type="submit" class="btn-primary">Add to Warehouse</button>
+            </form>
+          </div>
+
+          <div>
+            <h2 style="margin-top: 0; color: #2e4e1c;">Company Warehouse Stock</h2>
+            <p style="color: #666; font-size: 13px;">
+              All items here are shown on the Home page and Contact order form for village customers.
+            </p>
+            <div id="vegList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Customer Orders Panel -->
+      <section id="ordersPanel" class="card-box" style="display: none;">
+        <h2 style="margin-top: 0; color: #2e4e1c;">Customer Orders (Village Distribution)</h2>
+        <div id="adminOrderMsg"></div>
+        <div class="table-wrap" id="adminOrdersTable"></div>
+      </section>
+
+      <!-- Payment QR Panel -->
+      <section id="qrPanel" class="card-box" style="display: none;">
+        <h2 style="margin-top: 0; color: #2e4e1c;">Instance-Gross Payment QR Settings</h2>
+        <p style="color: #555;">
+          Upload your company UPI Payment QR Code image (GPay / PhonePe / Paytm) so customers can pay directly on the order page.
+        </p>
+        <div id="qrMsg"></div>
+        <div class="grid-2">
+          <form id="qrForm">
+            <div class="form-group">
+              <label for="qrUpiId">UPI ID</label>
+              <input type="text" id="qrUpiId" placeholder="yourname@okaxis" required />
+            </div>
+            <div class="form-group">
+              <label for="qrMerchant">Merchant / Display Name</label>
+              <input type="text" id="qrMerchant" placeholder="Instance-Gross Warehouse" required />
+            </div>
+            <div class="form-group">
+              <label for="qrFile">Upload Your QR Code Image</label>
+              <input type="file" id="qrFile" accept="image/*" />
+            </div>
+            <div style="display: flex; gap: 10px;">
+              <button type="submit" class="btn-primary">Save QR Settings</button>
+              <button type="button" id="clearQrImgBtn" class="btn-secondary">Use Default QR</button>
+            </div>
+          </form>
+
+          <div style="text-align: center;">
+            <p style="font-weight: 600; color: #2e4e1c;">Customer Checkout Preview</p>
+            <div id="qrPreviewContainer"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+    <script>
+      IGStore.renderNavAuth();
+      const session = IGStore.getSession();
+      if (!session || session.role !== "admin") {
+        window.location.href = "login.html";
+      }
+
+      document.getElementById("logoutBtn").addEventListener("click", () => {
+        IGStore.logout();
+        window.location.href = "login.html";
+      });
+
+      const tabBtns = document.querySelectorAll(".tab-btn");
+      const panels = ["offersPanel", "warehousePanel", "ordersPanel", "qrPanel"];
+      tabBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          tabBtns.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          panels.forEach((p) => {
+            document.getElementById(p).style.display = p === btn.dataset.panel ? "block" : "none";
+          });
+        });
+      });
+
+      // --- 1. Farmer Offers (Procurement) ---
+      function offerBadge(status) {
+        if (status === "Purchased for Warehouse") return '<span class="badge badge-completed">Purchased for Warehouse</span>';
+        if (status === "Declined") return '<span class="badge badge-pending">Declined</span>';
+        return '<span class="badge badge-accepted">Submitted</span>';
+      }
+
+      async function renderFarmerOffers() {
+        const offers = await IGStore.getFarmerOffers();
+        const wrap = document.getElementById("farmerOffersTable");
+        if (offers.length === 0) {
+          wrap.innerHTML = '<p style="color:#666;">No farmer vegetable submissions yet.</p>';
+          return;
+        }
+        wrap.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>Veg Photo</th>
+                <th>Farmer Details</th>
+                <th>Vegetable &amp; Qty</th>
+                <th>Asking Price</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${offers
+                .map((o) => {
+                  const suggestedRetail = Math.max(10, Math.round((o.askingPrice || 20) * 1.25));
+                  return `
+                <tr>
+                  <td>
+                    <a href="${o.photo}" target="_blank" title="View full photo">
+                      <img src="${o.photo}" alt="${o.vegName}" style="width:72px; height:72px; object-fit:cover; border-radius:8px; border:1px solid #4CAF50;" onerror="this.src='IG-group2.jpg'" />
+                    </a>
+                  </td>
+                  <td>
+                    <strong>${o.farmerName}</strong> (${o.farmerVillage || "Farm"})<br>
+                    <small>📞 ${o.farmerPhone}</small><br>
+                    <small>${o.farmerAddress || ""}</small>
+                    ${o.farmerBio ? `<br><small style="color:#4CAF50;">"${o.farmerBio}"</small>` : ""}
+                  </td>
+                  <td>
+                    <strong>${o.vegName}</strong><br>
+                    <span>Available: <strong>${o.quantity} ${o.unit}</strong></span>
+                    ${o.notes ? `<br><small style="color:#555;">${o.notes}</small>` : ""}
+                  </td>
+                  <td>Rs. ${o.askingPrice} / ${o.unit}</td>
+                  <td>${offerBadge(o.status)}</td>
+                  <td>
+                    ${
+                      o.status === "Submitted"
+                        ? `
+                      <label style="font-size:12px; display:block; margin-bottom:4px;">Selling Price (Rs/${o.unit}):</label>
+                      <input type="number" id="retail-${o.id}" value="${suggestedRetail}" min="1" style="width:90px; padding:5px; border:1px solid #4CAF50; border-radius:6px; margin-bottom:6px;" /><br>
+                      <button type="button" class="btn-primary" onclick="buyOffer('${o.id}')" style="margin-bottom:6px;">Buy for Warehouse</button><br>
+                      <button type="button" class="btn-danger" onclick="declineOffer('${o.id}')">Decline</button>
+                    `
+                        : `<small style="color:#666;">${o.purchasedAt || o.createdAt || ""}</small>`
+                    }
+                  </td>
+                </tr>
+              `;
+                })
+                .join("")}
+            </tbody>
+          </table>
+        `;
+      }
+
+      window.buyOffer = async function (offerId) {
+        const retailInput = document.getElementById("retail-" + offerId);
+        const retailPrice = retailInput ? Number(retailInput.value) : 0;
+        const res = await IGStore.buyFarmerOffer(offerId, retailPrice);
+        if (!res.ok) {
+          document.getElementById("offerAdminMsg").innerHTML =
+            `<div class="alert alert-error">${res.error}</div>`;
+          return;
+        }
+        document.getElementById("offerAdminMsg").innerHTML =
+          `<div class="alert alert-success">Purchased <strong>${res.veggie.name}</strong> (${res.veggie.stockQty} ${res.veggie.unit}) and stored it in Company Warehouse!</div>`;
+        await renderFarmerOffers();
+        await renderVeggies();
+      };
+
+      window.declineOffer = async function (offerId) {
+        await IGStore.declineFarmerOffer(offerId);
+        await renderFarmerOffers();
+      };
+
+      // --- 2. Warehouse Inventory ---
+      async function renderVeggies() {
+        const veggies = await IGStore.getVeggies();
+        const list = document.getElementById("vegList");
+        if (veggies.length === 0) {
+          list.innerHTML = '<p style="color:#666;">Warehouse is empty.</p>';
+          return;
+        }
+        list.innerHTML = veggies
+          .map(
+            (v) => {
+              const safeName = (v.name || "").replace(/"/g, "&quot;");
+              const stockVal = v.stockQty !== undefined ? v.stockQty : 50;
+              return `
+          <div class="veg-admin-card" style="flex-direction: column; align-items: stretch;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <img src="${v.image}" alt="${safeName}" onerror="this.src='IG-group2.jpg'" />
+                <div>
+                  <strong>${v.name}</strong><br>
+                  <small>Selling: Rs. ${v.price} / ${v.unit} | Stock: <strong>${stockVal} ${v.unit}</strong></small><br>
+                  <small style="color:#4CAF50;">Source: ${v.sourceFarmer || "Warehouse"}</small>
+                </div>
+              </div>
+              <div style="display: flex; gap: 8px;">
+                <button type="button" class="btn-warning" onclick="toggleEditVeg('${v.id}')">Update</button>
+                <button type="button" class="btn-danger" onclick="removeVeg('${v.id}')">Remove</button>
+              </div>
+            </div>
+
+            <div id="edit-box-${v.id}" style="display: none; margin-top: 12px; padding-top: 12px; border-top: 1px dashed #4CAF50;">
+              <div class="grid-2" style="gap: 10px;">
+                <div class="form-group" style="margin-bottom: 8px;">
+                  <label style="font-size: 12px;">Vegetable Name</label>
+                  <input type="text" id="edit-name-${v.id}" value="${safeName}" />
+                </div>
+                <div class="form-group" style="margin-bottom: 8px;">
+                  <label style="font-size: 12px;">Unit</label>
+                  <select id="edit-unit-${v.id}">
+                    <option value="kg" ${v.unit === "kg" ? "selected" : ""}>kg</option>
+                    <option value="Bunch" ${v.unit === "Bunch" ? "selected" : ""}>Bunch</option>
+                    <option value="Piece" ${v.unit === "Piece" ? "selected" : ""}>Piece</option>
+                  </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 8px;">
+                  <label style="font-size: 12px;">Selling Price (Rs.)</label>
+                  <input type="number" id="edit-price-${v.id}" min="1" value="${v.price}" />
+                </div>
+                <div class="form-group" style="margin-bottom: 8px;">
+                  <label style="font-size: 12px;">Warehouse Stock Qty</label>
+                  <input type="number" id="edit-stock-${v.id}" min="0" value="${stockVal}" />
+                </div>
+              </div>
+              <div class="form-group" style="margin-bottom: 10px;">
+                <label style="font-size: 12px;">Change Photo (optional file or URL)</label>
+                <input type="file" id="edit-file-${v.id}" accept="image/*" style="margin-bottom: 6px;" />
+                <input type="text" id="edit-url-${v.id}" placeholder="Or new image filename / URL (leave blank to keep current)" />
+              </div>
+              <div style="display: flex; gap: 8px;">
+                <button type="button" class="btn-primary" onclick="saveEditVeg('${v.id}')">Save Changes</button>
+                <button type="button" class="btn-secondary" onclick="toggleEditVeg('${v.id}')">Cancel</button>
+              </div>
+            </div>
+          </div>
+        `;
+            }
+          )
+          .join("");
+      }
+
+      window.toggleEditVeg = function (id) {
+        const box = document.getElementById("edit-box-" + id);
+        if (!box) return;
+        box.style.display = box.style.display === "none" ? "block" : "none";
+      };
+
+      window.saveEditVeg = async function (id) {
+        const name = document.getElementById("edit-name-" + id).value.trim();
+        const price = document.getElementById("edit-price-" + id).value;
+        const stockQty = document.getElementById("edit-stock-" + id).value;
+        const unit = document.getElementById("edit-unit-" + id).value;
+        const urlInput = document.getElementById("edit-url-" + id).value.trim();
+        const fileInput = document.getElementById("edit-file-" + id);
+
+        async function sendUpdate(newImg) {
+          const payload = { name, price, stockQty, unit };
+          if (newImg) payload.image = newImg;
+          const res = await IGStore.updateVeggie(id, payload);
+          if (!res.ok) {
+            document.getElementById("vegMsg").innerHTML =
+              `<div class="alert alert-error">${res.error || "Failed to update vegetable."}</div>`;
+            return;
+          }
+          document.getElementById("vegMsg").innerHTML =
+            `<div class="alert alert-success">Updated "${res.veggie.name}" (Rs. ${res.veggie.price}/${res.veggie.unit}, Stock: ${res.veggie.stockQty} ${res.veggie.unit})! Changes are live on Home &amp; Order form.</div>`;
+          await renderVeggies();
+        }
+
+        if (fileInput && fileInput.files && fileInput.files[0]) {
+          const reader = new FileReader();
+          reader.onload = () => sendUpdate(reader.result);
+          reader.readAsDataURL(fileInput.files[0]);
+        } else {
+          await sendUpdate(urlInput || "");
+        }
+      };
+
+      window.removeVeg = async function (id) {
+        await IGStore.deleteVeggie(id);
+        await renderVeggies();
+      };
+
+      document.getElementById("addVegForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("vegName").value;
+        const price = document.getElementById("vegPrice").value;
+        const stockQty = document.getElementById("vegStock").value;
+        const unit = document.getElementById("vegUnit").value;
+        const urlInput = document.getElementById("vegImageUrl").value.trim();
+        const fileInput = document.getElementById("vegImageFile");
+
+        async function finishAdd(imgSrc) {
+          await IGStore.addVeggie({
+            name,
+            price,
+            stockQty,
+            unit,
+            image: imgSrc || "IG-group2.jpg",
+            sourceFarmer: "Instance-Gross Warehouse"
+          });
+          document.getElementById("vegMsg").innerHTML =
+            `<div class="alert alert-success">Added "${name}" to Warehouse! Now live on Home &amp; Order form.</div>`;
+          e.target.reset();
+          await renderVeggies();
+        }
+
+        if (fileInput.files && fileInput.files[0]) {
+          const reader = new FileReader();
+          reader.onload = () => finishAdd(reader.result);
+          reader.readAsDataURL(fileInput.files[0]);
+        } else {
+          finishAdd(urlInput);
+        }
+      });
+
+      // --- 3. Customer Orders ---
+      function statusBadge(status) {
+        if (status === "Completed") return '<span class="badge badge-completed">Completed</span>';
+        if (status === "Accepted") return '<span class="badge badge-accepted">Accepted</span>';
+        return '<span class="badge badge-pending">Pending</span>';
+      }
+
+      async function renderOrders() {
+        const orders = await IGStore.getOrders();
+        const wrap = document.getElementById("adminOrdersTable");
+        if (orders.length === 0) {
+          wrap.innerHTML = '<p style="color:#666;">No customer orders yet.</p>';
+          return;
+        }
+        wrap.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Customer &amp; Village</th>
+                <th>Item &amp; Qty</th>
+                <th>Payment</th>
+                <th>Status</th>
+                <th>Note for Customer Profile</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${orders
+                .map(
+                  (o) => `
+                <tr>
+                  <td><strong>${o.id}</strong><br><small>${o.createdAt || ""}</small></td>
+                  <td>
+                    <strong>${o.customerName}</strong><br>
+                    <small>${o.mobile}</small><br>
+                    <small>${o.address || ""}</small>
+                  </td>
+                  <td>
+                    ${o.vegetable}<br>
+                    <small>${o.qtyKg ? o.qtyKg + " kg " : ""}${o.qtyBunch ? o.qtyBunch + " bunch" : ""}</small><br>
+                    <strong>${o.totalAmount ? "Rs. " + o.totalAmount : ""}</strong>
+                  </td>
+                  <td>${o.paymentStatus}${o.transactionId ? "<br><small>Ref: " + o.transactionId + "</small>" : ""}</td>
+                  <td>${statusBadge(o.status)}</td>
+                  <td>
+                    <input type="text" id="note-${o.id}" value="${(o.adminNote || "").replace(/"/g, "&quot;")}" placeholder="e.g. Dispatched from warehouse" style="width: 170px; padding: 6px; border: 1px solid #4CAF50; border-radius: 6px;" />
+                  </td>
+                  <td style="display: flex; flex-direction: column; gap: 6px;">
+                    ${
+                      o.status === "Pending"
+                        ? `<button type="button" class="btn-warning" onclick="updateOrderStatus('${o.id}', 'Accepted')">Accept Order</button>`
+                        : ""
+                    }
+                    ${
+                      o.status !== "Completed"
+                        ? `<button type="button" class="btn-primary" onclick="updateOrderStatus('${o.id}', 'Completed')">Mark Completed</button>`
+                        : ""
+                    }
+                    <button type="button" class="btn-secondary" onclick="saveOrderNote('${o.id}')">Save Note</button>
+                  </td>
+                </tr>
+              `
+                )
+                .join("")}
+            </tbody>
+          </table>
+        `;
+      }
+
+      window.updateOrderStatus = async function (orderId, newStatus) {
+        const noteEl = document.getElementById("note-" + orderId);
+        const note = noteEl ? noteEl.value.trim() : "";
+        await IGStore.updateOrder(orderId, { status: newStatus, adminNote: note });
+        document.getElementById("adminOrderMsg").innerHTML =
+          `<div class="alert alert-success">Order ${orderId} marked as <strong>${newStatus}</strong> and updated in customer profile.</div>`;
+        await renderOrders();
+      };
+
+      window.saveOrderNote = async function (orderId) {
+        const noteEl = document.getElementById("note-" + orderId);
+        const note = noteEl ? noteEl.value.trim() : "";
+        await IGStore.updateOrder(orderId, { adminNote: note });
+        document.getElementById("adminOrderMsg").innerHTML =
+          `<div class="alert alert-success">Details updated for order ${orderId}.</div>`;
+        await renderOrders();
+      };
+
+      // --- 4. Payment QR ---
+      async function renderQRPreview() {
+        const cfg = await IGStore.getQRConfig();
+        document.getElementById("qrUpiId").value = cfg.upiId || "";
+        document.getElementById("qrMerchant").value = cfg.merchantName || "Instance-Gross Warehouse";
+        const preview = document.getElementById("qrPreviewContainer");
+        if (cfg.qrImage) {
+          preview.innerHTML = `
+            <img src="${cfg.qrImage}" alt="Payment QR" class="qr-preview" />
+            <p><small>UPI: <strong>${cfg.upiId}</strong></small></p>
+          `;
+        } else {
+          preview.innerHTML = `
+            <div class="qr-preview" style="margin: 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 180px;">
+              <strong style="color:#4CAF50;">UPI QR Placeholder</strong>
+              <small style="color:#666; margin-top:6px;">Upload your real QR image on the left</small>
+            </div>
+            <p><small>UPI: <strong>${cfg.upiId}</strong></small></p>
+          `;
+        }
+      }
+
+      document.getElementById("qrForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const upiId = document.getElementById("qrUpiId").value.trim();
+        const merchantName = document.getElementById("qrMerchant").value.trim();
+        const fileInput = document.getElementById("qrFile");
+
+        async function save(qrImage) {
+          const payload = { upiId, merchantName };
+          if (qrImage !== undefined) payload.qrImage = qrImage;
+          await IGStore.saveQRConfig(payload);
+          document.getElementById("qrMsg").innerHTML =
+            '<div class="alert alert-success">QR payment settings saved!</div>';
+          await renderQRPreview();
+        }
+
+        if (fileInput.files && fileInput.files[0]) {
+          const reader = new FileReader();
+          reader.onload = () => save(reader.result);
+          reader.readAsDataURL(fileInput.files[0]);
+        } else {
+          save(undefined);
+        }
+      });
+
+      document.getElementById("clearQrImgBtn").addEventListener("click", async () => {
+        await IGStore.saveQRConfig({ qrImage: "" });
+        await renderQRPreview();
+      });
+
+      renderFarmerOffers();
+      renderVeggies();
+      renderOrders();
+      renderQRPreview();
+    </script>
+  </body>
+</html>

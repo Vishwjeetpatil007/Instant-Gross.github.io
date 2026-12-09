@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Customer Profile - Instant-Gross</title>
+    <link rel="stylesheet" href="auth.css" />
+  </head>
+  <body>
+    <header class="head">
+      <div>
+        <img src="IG-group2.jpg" alt="logo" class="logo" />
+      </div>
+      <nav class="navhome" id="navMenu">
+        <a href="index.html">Home</a>
+        <a href="InstantAbout.html">About</a>
+        <a href="InstantService.html">Service</a>
+        <a href="InstantContact.html">Contact</a>
+      </nav>
+    </header>
+
+    <main class="page-container">
+      <div class="header-bar">
+        <div>
+          <h1 style="margin: 0; color: #2e4e1c;">Customer Profile</h1>
+          <p style="margin: 4px 0 0; color: #555;" id="welcomeText"></p>
+        </div>
+        <div style="display: flex; gap: 10px;">
+          <a href="InstantContact.html" class="btn-primary">+ Place New Order</a>
+          <button type="button" id="logoutBtn" class="btn-danger">Logout</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <section class="card-box">
+          <h2 style="margin-top: 0; color: #2e4e1c;">My Details</h2>
+          <div id="profileMsg"></div>
+          <form id="profileForm">
+            <div class="form-group">
+              <label for="profName">Full Name</label>
+              <input type="text" id="profName" required />
+            </div>
+            <div class="form-group">
+              <label for="profEmail">Email</label>
+              <input type="email" id="profEmail" disabled />
+            </div>
+            <div class="form-group">
+              <label for="profPhone">Mobile Number</label>
+              <input type="tel" id="profPhone" required />
+            </div>
+            <div class="form-group">
+              <label for="profAddress">Delivery Address</label>
+              <textarea id="profAddress" rows="2" required></textarea>
+            </div>
+            <button type="submit" class="btn-primary">Save Profile</button>
+          </form>
+        </section>
+
+        <section class="card-box">
+          <h2 style="margin-top: 0; color: #2e4e1c;">Order Summary</h2>
+          <p style="color: #555;">
+            Orders placed while logged in appear here with live status updates from the Instant-Gross Admin.
+          </p>
+          <div id="orderStats" style="display: flex; gap: 16px; flex-wrap: wrap; margin-top: 16px;"></div>
+        </section>
+      </div>
+
+      <section class="card-box">
+        <h2 style="margin-top: 0; color: #2e4e1c;">My Orders</h2>
+        <div class="table-wrap" id="ordersContainer"></div>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+    <script>
+      IGStore.renderNavAuth();
+      const session = IGStore.getSession();
+      if (!session) {
+        window.location.href = "login.html";
+      } else if (session.role === "admin") {
+        window.location.href = "admin.html";
+      } else if (session.role === "farmer") {
+        window.location.href = "farmer.html";
+      }
+
+      document.getElementById("welcomeText").textContent =
+        "Signed in as " + session.name + " (" + session.email + ")";
+      document.getElementById("profName").value = session.name || "";
+      document.getElementById("profEmail").value = session.email || "";
+      document.getElementById("profPhone").value = session.phone || "";
+      document.getElementById("profAddress").value = session.address || "";
+
+      document.getElementById("logoutBtn").addEventListener("click", () => {
+        IGStore.logout();
+        window.location.href = "login.html";
+      });
+
+      document.getElementById("profileForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        await IGStore.updateProfile(session.id, {
+          name: document.getElementById("profName").value.trim(),
+          phone: document.getElementById("profPhone").value.trim(),
+          address: document.getElementById("profAddress").value.trim()
+        });
+        document.getElementById("profileMsg").innerHTML =
+          '<div class="alert alert-success">Profile updated successfully!</div>';
+      });
+
+      function statusBadge(status) {
+        if (status === "Completed") return '<span class="badge badge-completed">Completed</span>';
+        if (status === "Accepted") return '<span class="badge badge-accepted">Accepted</span>';
+        return '<span class="badge badge-pending">Pending</span>';
+      }
+
+      async function renderOrders() {
+        const orders = await IGStore.getOrdersByCustomer(session.id, session.email);
+        const stats = {
+          total: orders.length,
+          pending: orders.filter((o) => o.status === "Pending").length,
+          accepted: orders.filter((o) => o.status === "Accepted").length,
+          completed: orders.filter((o) => o.status === "Completed").length
+        };
+
+        document.getElementById("orderStats").innerHTML = `
+          <div><strong>Total:</strong> ${stats.total}</div>
+          <div><strong>Pending:</strong> ${stats.pending}</div>
+          <div><strong>Accepted:</strong> ${stats.accepted}</div>
+          <div><strong>Completed:</strong> ${stats.completed}</div>
+        `;
+
+        const container = document.getElementById("ordersContainer");
+        if (orders.length === 0) {
+          container.innerHTML =
+            '<p style="color:#666;">You have not placed any orders yet. <a href="InstantContact.html">Order fresh veggies now!</a></p>';
+          return;
+        }
+
+        container.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Vegetable</th>
+                <th>Quantity</th>
+                <th>Amount</th>
+                <th>Payment</th>
+                <th>Status</th>
+                <th>Admin Update / Details</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${orders
+                .map(
+                  (o) => `
+                <tr>
+                  <td><strong>${o.id}</strong></td>
+                  <td>${o.vegetable}</td>
+                  <td>${o.qtyKg ? o.qtyKg + " kg" : ""}${o.qtyKg && o.qtyBunch ? ", " : ""}${o.qtyBunch ? o.qtyBunch + " bunch" : ""}</td>
+                  <td>${o.totalAmount ? "Rs. " + o.totalAmount : "-"}</td>
+                  <td>${o.paymentStatus}${o.transactionId ? "<br><small>Ref: " + o.transactionId + "</small>" : ""}</td>
+                  <td>${statusBadge(o.status)}</td>
+                  <td>${o.adminNote ? o.adminNote : '<span style="color:#888;">No updates yet</span>'}</td>
+                  <td><small>${o.createdAt || ""}</small></td>
+                </tr>
+              `
+                )
+                .join("")}
+            </tbody>
+          </table>
+        `;
+      }
+
+      renderOrders();
+    </script>
+  </body>
+</html>

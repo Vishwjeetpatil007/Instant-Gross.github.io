@@ -1,0 +1,214 @@
+body{
+    margin: 0;
+    padding: 0;
+}
+
+.head{
+    height: 84px;
+    background-color: #4CAF50;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo{
+    height: 78px;
+    margin: 3px 2px 0px 15px;
+    border-radius: 20%;
+}
+
+.navhome{
+    display: flex;
+    gap: 5rem;
+    margin-right: 5rem;
+}
+
+.navhome a{
+    color: white;
+    font-size: 20px;
+    text-decoration: none;
+    font-weight: bold;
+     transition: all 0.3s ease-in-out;
+}
+
+.navhome a {
+  color: white;
+  text-decoration: none;
+  font-weight: bold;
+  position: relative;
+  transition: all 0.3s ease-in-out;
+}
+
+.navhome a::after {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 2px;
+  bottom: -2px;
+  left: 0;
+  background-color: orangered;
+  transition: width 0.5s;
+}
+
+.navhome a:hover::after {
+  width: 100%;
+}
+
+a:hover{
+    color: blue;
+}
+
+.hero{
+    display: flex;
+    justify-content: center;
+}
+
+.wel{
+    font-size: 35px;
+    font-family: 'Times New Roman', Times, serif;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.quote{
+    font-size: 16px;
+    font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
+    margin-top: 0;
+    margin-left: 60px;
+}
+
+.fresh{
+  text-align: center;
+}
+
+.fresh p{
+  font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
+  font-size: 20px;
+  color: #228b22;
+}
+
+.tittle {
+  display: inline-block;  /* important for animation to apply */
+  animation: fadeInGrow 2s ease-in-out;
+}
+
+@keyframes fadeInGrow {
+  0% {
+    opacity: 0;
+    letter-spacing: -2px;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(1.05);
+  }
+  100% {
+    opacity: 1;
+    letter-spacing: 2px;
+    transform:scale(1);
+}
+}
+
+.quote{
+    font-size: 16px;
+    font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
+    margin-top: 0;
+    margin-left: 60px;
+}
+
+.hero1{
+    display: flex;
+    margin: 0 10px 0 10px;
+}
+
+.COF{
+    margin-left: 40px;
+    margin-right: 20px;
+    font-size: 1.1rem;
+    color: #333;
+    line-height: 1.6;
+}
+
+.hero2{
+    display: flex;
+    margin: 0 10px 0 10px;
+}
+
+.CEO{
+    margin-right: 40px;
+    margin-left: 20px;
+    font-size: 1.1rem;
+    color: #333;
+    line-height: 1.6;
+}
+
+.cofdiv{
+  display: flex;
+  align-items: center;
+}
+
+.ceodiv{
+  display: flex;
+  align-items: center;
+}
+
+.cofimg{
+    margin-left: 10px;
+    text-align: center;
+    color: #DAA520;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-shadow: 1px 1px 2px #888;
+}
+
+.cofimg img{
+    border-radius: 20px;
+}
+
+.name{
+  color: #1E90FF;
+  font-weight: bold;
+  border-bottom: 2px solid #1E90FF;
+  display: inline-block;
+}
+
+.ceoimg{
+    margin-right: 10px;
+    text-align: center;
+    color: #DAA520;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-shadow: 1px 1px 2px #888;
+}
+
+.ceoimg img{
+    border-radius: 20px;
+}
+
+.hero3{
+    display: flex;
+    margin: 0 10px 0 10px;
+}
+
+.starttext{
+  margin: 0 20px 0 20px;
+}
+
+.div4{
+  display: flex;
+  justify-content: space-around;
+}
+
+.Vision{
+  text-align: left;
+}
+
+.hero5{
+  display: flex;
+  justify-content: space-around;
+}
+
+.hero5 img{
+    height: 225px;
+    border-radius: 10px;
+}

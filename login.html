@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login - Instance-Gross</title>
+    <link rel="stylesheet" href="auth.css" />
+  </head>
+  <body>
+    <header class="head">
+      <div>
+        <img src="IG-group2.jpg" alt="logo" class="logo" />
+      </div>
+      <nav class="navhome" id="navMenu">
+        <a href="index.html">Home</a>
+        <a href="InstantAbout.html">About</a>
+        <a href="InstantService.html">Service</a>
+        <a href="InstantContact.html">Contact</a>
+      </nav>
+    </header>
+
+    <main class="page-container">
+      <div class="card-box auth-wrapper" style="max-width: 580px;">
+        <h2 style="text-align: center; margin-top: 0; color: #2e4e1c;">
+          Welcome to <span style="color: orangered;">Instant-</span><span style="color: #4CAF50;">Gross</span>
+        </h2>
+
+        <div class="tabs" style="flex-wrap: wrap;">
+          <button type="button" class="tab-btn active" data-tab="customerLogin">Customer Login</button>
+          <button type="button" class="tab-btn" data-tab="customerSignup">Customer Sign Up</button>
+          <button type="button" class="tab-btn" data-tab="farmerLogin">Farmer Login</button>
+          <button type="button" class="tab-btn" data-tab="farmerSignup">Farmer Sign Up</button>
+          <button type="button" class="tab-btn" data-tab="adminLogin">Admin Login</button>
+        </div>
+
+        <div id="authMessage"></div>
+
+        <!-- Customer Login -->
+        <form id="customerLoginForm">
+          <div class="form-group">
+            <label for="custEmail">Customer Email</label>
+            <input type="email" id="custEmail" placeholder="enter your email" required />
+          </div>
+          <div class="form-group">
+            <label for="custPass">Password</label>
+            <input type="password" id="custPass" placeholder="enter password" required />
+          </div>
+          <button type="submit" class="btn-primary" style="width: 100%;">Login as Customer</button>
+          <div style="text-align: right; margin-top: 8px;">
+            <a href="#" class="forgot-pass-link" data-email-id="custEmail" style="font-size: 13px; color: #2e4e1c; text-decoration: underline;">Forgot Password?</a>
+          </div>
+          <div class="demo-box">
+            <strong>Demo Customer:</strong> <code>customer@instantgross.com</code> / <code>customer123</code>
+          </div>
+        </form>
+
+        <!-- Customer Sign Up -->
+        <form id="customerSignupForm" style="display: none;">
+          <div class="form-group">
+            <label for="regName">Full Name</label>
+            <input type="text" id="regName" placeholder="enter your full name" required />
+          </div>
+          <div class="form-group">
+            <label for="regEmail">Email</label>
+            <input type="email" id="regEmail" placeholder="enter your email" required />
+          </div>
+          <div class="form-group">
+            <label for="regPhone">Mobile Number</label>
+            <input type="tel" id="regPhone" placeholder="enter mobile number" required />
+          </div>
+          <div class="form-group">
+            <label for="regAddress">Village / Delivery Address</label>
+            <textarea id="regAddress" rows="2" placeholder="enter your village &amp; address" required></textarea>
+          </div>
+          <div class="form-group">
+            <label for="regPass">Password</label>
+            <input type="password" id="regPass" placeholder="create a password (min 6 chars)" minlength="6" required />
+          </div>
+          <button type="submit" class="btn-primary" style="width: 100%;">Create Customer Account</button>
+        </form>
+
+        <!-- Farmer Login -->
+        <form id="farmerLoginForm" style="display: none;">
+          <div class="form-group">
+            <label for="farmEmail">Farmer Email</label>
+            <input type="email" id="farmEmail" placeholder="enter your email" required />
+          </div>
+          <div class="form-group">
+            <label for="farmPass">Password</label>
+            <input type="password" id="farmPass" placeholder="enter password" required />
+          </div>
+          <button type="submit" class="btn-primary" style="width: 100%;">Login to Farmer Portal</button>
+          <div style="text-align: right; margin-top: 8px;">
+            <a href="#" class="forgot-pass-link" data-email-id="farmEmail" style="font-size: 13px; color: #2e4e1c; text-decoration: underline;">Forgot Password?</a>
+          </div>
+          <div class="demo-box">
+            <strong>Demo Farmer:</strong> <code>farmer@instantgross.com</code> / <code>farmer123</code>
+          </div>
+        </form>
+
+        <!-- Farmer Sign Up -->
+        <form id="farmerSignupForm" style="display: none;">
+          <div class="form-group">
+            <label for="fName">Farmer Full Name</label>
+            <input type="text" id="fName" placeholder="enter your full name" required />
+          </div>
+          <div class="form-group">
+            <label for="fVillage">Farm / Village Name</label>
+            <input type="text" id="fVillage" placeholder="e.g. Hatnoor Fresh Farm" required />
+          </div>
+          <div class="form-group">
+            <label for="fEmail">Email</label>
+            <input type="email" id="fEmail" placeholder="enter your email" required />
+          </div>
+          <div class="form-group">
+            <label for="fPhone">Mobile Number</label>
+            <input type="tel" id="fPhone" placeholder="enter mobile number" required />
+          </div>
+          <div class="form-group">
+            <label for="fAddress">Farm Address</label>
+            <textarea id="fAddress" rows="2" placeholder="enter farm address" required></textarea>
+          </div>
+          <div class="form-group">
+            <label for="fBio">Introduce Yourself to Instance Gross</label>
+            <textarea id="fBio" rows="2" placeholder="Describe your farm, crops, and experience" required></textarea>
+          </div>
+          <div class="form-group">
+            <label for="fPass">Password</label>
+            <input type="password" id="fPass" placeholder="create a password (min 6 chars)" minlength="6" required />
+          </div>
+          <button type="submit" class="btn-primary" style="width: 100%;">Register as Farmer &amp; Submit Vegetables</button>
+        </form>
+
+        <!-- Company Admin Login -->
+        <form id="adminLoginForm" style="display: none;">
+          <div class="form-group">
+            <label for="adminEmail">Company Admin Email</label>
+            <input type="email" id="adminEmail" placeholder="admin@instantgross.com" required />
+          </div>
+          <div class="form-group">
+            <label for="adminPass">Password</label>
+            <input type="password" id="adminPass" placeholder="enter password" required />
+          </div>
+          <button type="submit" class="btn-primary" style="width: 100%;">Login as Company Admin</button>
+          <div class="demo-box">
+            <strong>Company Admin:</strong> <code>admin@instantgross.com</code> / <code>admin123</code>
+          </div>
+        </form>
+      </div>
+    </main>
+
+    <script src="app.js"></script>
+    <script>
+      IGStore.renderNavAuth();
+
+      const existingSession = IGStore.getSession();
+      if (existingSession) {
+        if (existingSession.role === "admin") window.location.href = "admin.html";
+        else if (existingSession.role === "farmer") window.location.href = "farmer.html";
+        else window.location.href = "profile.html";
+      }
+
+      const tabButtons = document.querySelectorAll(".tab-btn");
+      const forms = {
+        customerLogin: document.getElementById("customerLoginForm"),
+        customerSignup: document.getElementById("customerSignupForm"),
+        farmerLogin: document.getElementById("farmerLoginForm"),
+        farmerSignup: document.getElementById("farmerSignupForm"),
+        adminLogin: document.getElementById("adminLoginForm")
+      };
+      const msgBox = document.getElementById("authMessage");
+
+      function showMessage(text, isError) {
+        msgBox.innerHTML = `<div class="alert ${isError ? "alert-error" : "alert-success"}">${text}</div>`;
+      }
+
+      tabButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          tabButtons.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          msgBox.innerHTML = "";
+          const target = btn.dataset.tab;
+          Object.keys(forms).forEach((k) => {
+            forms[k].style.display = k === target ? "block" : "none";
+          });
+        });
+      });
+
+      forms.customerLogin.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const res = await IGStore.login(
+          document.getElementById("custEmail").value,
+          document.getElementById("custPass").value,
+          "customer"
+        );
+        if (!res.ok) return showMessage(res.error, true);
+        window.location.href = "profile.html";
+      });
+
+      forms.customerSignup.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const res = await IGStore.registerCustomer({
+          name: document.getElementById("regName").value,
+          email: document.getElementById("regEmail").value,
+          phone: document.getElementById("regPhone").value,
+          address: document.getElementById("regAddress").value,
+          password: document.getElementById("regPass").value
+        });
+        if (!res.ok) return showMessage(res.error, true);
+        window.location.href = "profile.html";
+      });
+
+      forms.farmerLogin.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const res = await IGStore.login(
+          document.getElementById("farmEmail").value,
+          document.getElementById("farmPass").value,
+          "farmer"
+        );
+        if (!res.ok) return showMessage(res.error, true);
+        window.location.href = "farmer.html";
+      });
+
+      forms.farmerSignup.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const res = await IGStore.registerFarmer({
+          name: document.getElementById("fName").value,
+          village: document.getElementById("fVillage").value,
+          email: document.getElementById("fEmail").value,
+          phone: document.getElementById("fPhone").value,
+          address: document.getElementById("fAddress").value,
+          bio: document.getElementById("fBio").value,
+          password: document.getElementById("fPass").value
+        });
+        if (!res.ok) return showMessage(res.error, true);
+        window.location.href = "farmer.html";
+      });
+
+      forms.adminLogin.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const res = await IGStore.login(
+          document.getElementById("adminEmail").value,
+          document.getElementById("adminPass").value,
+          "admin"
+        );
+        if (!res.ok) return showMessage(res.error, true);
+        window.location.href = "admin.html";
+      });
+
+      document.querySelectorAll(".forgot-pass-link").forEach((link) => {
+        link.addEventListener("click", async (e) => {
+          e.preventDefault();
+          const emailInput = document.getElementById(link.dataset.emailId);
+          const email = emailInput ? emailInput.value.trim() : "";
+          if (!email) {
+            return showMessage("Please enter your email address above, then click Forgot Password.", true);
+          }
+          const res = await IGStore.resetPassword(email);
+          if (!res.ok) return showMessage(res.error, true);
+          showMessage("Password reset link sent to " + email + "! Check your inbox (and spam folder).", false);
+        });
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="index.css" />
+    <title>instHome</title>
+  </head>
+  <body>
+    <header class="head">
+        <div>
+            <img src="IG-group2.jpg" alt="logo" class="logo">
+        </div>
+        <div class="nav-toggle" id="nav-toggle">
+          <div></div>
+          <div></div>
+          <div></div>
+        </div>
+        <nav class="navhome" id="navMenu">
+          <a href="index.html">Home</a>
+          <a href="InstantAbout.html">About</a>
+          <a href="InstantService.html">Service</a>
+          <a href="InstantContact.html">Contact</a>
+        </nav>
+    </header>
+
+    <section class="hero">
+      <div>
+<p class="wel">
+  Welcome to 
+  <span class="tittle">
+    <span style="color: orangered;">"Instant-</span>
+    <span style="color: #a4c639;">Gross"</span>
+  </span>
+</p>        
+<p class="quote">-Fresh from the village.Delivered in a Flash-</p>
+        <hr>
+        <hr>
+      </div>
+    </section>
+
+    <section class="hero1">
+            <div class="fresh"><p>Fresh-Veggies</p></div>
+           <div class="veggies" id="veggiesGrid"></div>
+    </section>
+    <hr>
+    <script src="app.js"></script>
+    <script>
+      IGStore.renderNavAuth();
+      (async function () {
+        const grid = document.getElementById("veggiesGrid");
+        const veggies = await IGStore.getVeggies();
+        grid.innerHTML = veggies
+          .map(
+            (v) =>
+              `<p><img src="${v.image}" alt="${v.name}" width="150" height="150" onerror="this.src='IG-group2.jpg'"><br>${v.name}<br>Rs.${v.price}-${v.unit}<br><small style="color:#4CAF50;">In Warehouse: ${v.stockQty !== undefined ? v.stockQty : 50} ${v.unit}</small><br><a href="InstantContact.html?vegId=${encodeURIComponent(v.id)}" class="buy">Buy</a></p>`
+          )
+          .join("");
+      })();
+    </script>
+  </body>
+</html>

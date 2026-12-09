@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Farmer Portal - Instance-Gross</title>
+    <link rel="stylesheet" href="auth.css" />
+  </head>
+  <body>
+    <header class="head">
+      <div>
+        <img src="IG-group2.jpg" alt="logo" class="logo" />
+      </div>
+      <nav class="navhome" id="navMenu">
+        <a href="index.html">Home</a>
+        <a href="InstantAbout.html">About</a>
+        <a href="InstantService.html">Service</a>
+        <a href="InstantContact.html">Contact</a>
+      </nav>
+    </header>
+
+    <main class="page-container">
+      <div class="header-bar">
+        <div>
+          <h1 style="margin: 0; color: #2e4e1c;">Farmer Portal</h1>
+          <p style="margin: 4px 0 0; color: #555;" id="farmerWelcome"></p>
+        </div>
+        <button type="button" id="logoutBtn" class="btn-danger">Logout</button>
+      </div>
+
+      <div class="grid-2">
+        <!-- Farmer Introduction & Details -->
+        <section class="card-box">
+          <h2 style="margin-top: 0; color: #2e4e1c;">My Details &amp; Introduction</h2>
+          <div id="farmerProfileMsg"></div>
+          <form id="farmerProfileForm">
+            <div class="form-group">
+              <label for="fpName">Farmer Name</label>
+              <input type="text" id="fpName" required />
+            </div>
+            <div class="form-group">
+              <label for="fpVillage">Farm / Village Name</label>
+              <input type="text" id="fpVillage" required />
+            </div>
+            <div class="form-group">
+              <label for="fpPhone">Mobile Number</label>
+              <input type="tel" id="fpPhone" required />
+            </div>
+            <div class="form-group">
+              <label for="fpAddress">Farm Address</label>
+              <textarea id="fpAddress" rows="2" required></textarea>
+            </div>
+            <div class="form-group">
+              <label for="fpBio">Introduce Yourself &amp; Your Farm</label>
+              <textarea id="fpBio" rows="2" placeholder="Tell Instance Gross about your farm and produce quality"></textarea>
+            </div>
+            <button type="submit" class="btn-primary">Update Details</button>
+          </form>
+        </section>
+
+        <!-- Submit Available Vegetables to Instance Gross -->
+        <section class="card-box">
+          <h2 style="margin-top: 0; color: #2e4e1c;">Submit Available Vegetables</h2>
+          <p style="color: #555; font-size: 13px; margin-top: 0;">
+            Send your available bulk vegetables to Instance Gross. If interested, our Admin will buy them for our warehouse!
+          </p>
+          <div id="offerMsg"></div>
+          <form id="offerForm">
+            <div class="form-group">
+              <label for="ovName">Vegetable Type / Name</label>
+              <input type="text" id="ovName" placeholder="e.g. Tomatoes, Onions, Spinach" required />
+            </div>
+            <div class="grid-2" style="gap: 10px;">
+              <div class="form-group">
+                <label for="ovQty">Available Quantity</label>
+                <input type="number" id="ovQty" min="1" placeholder="e.g. 100" required />
+              </div>
+              <div class="form-group">
+                <label for="ovUnit">Unit</label>
+                <select id="ovUnit">
+                  <option value="kg">kg</option>
+                  <option value="Bunch">Bunch</option>
+                  <option value="Crate">Crate</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="ovPrice">Asking Wholesale Price (Rs. per unit)</label>
+              <input type="number" id="ovPrice" min="1" placeholder="e.g. 25" required />
+            </div>
+            <div class="form-group">
+              <label for="ovPhoto">Upload Vegetable Photo <span style="color:#dc3545;">(Required)</span></label>
+              <input type="file" id="ovPhoto" accept="image/*" required />
+              <div id="ovPhotoPreview" style="margin-top: 8px;"></div>
+            </div>
+            <div class="form-group">
+              <label for="ovNotes">Quality / Harvest Notes</label>
+              <input type="text" id="ovNotes" placeholder="e.g. Freshly harvested today, Grade A" />
+            </div>
+            <button type="submit" class="btn-primary" style="width: 100%;">Submit to Instance Gross</button>
+          </form>
+        </section>
+      </div>
+
+      <!-- My Submissions -->
+      <section class="card-box">
+        <h2 style="margin-top: 0; color: #2e4e1c;">My Vegetable Submissions</h2>
+        <div class="table-wrap" id="myOffersTable"></div>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+    <script>
+      IGStore.renderNavAuth();
+      const session = IGStore.getSession();
+      if (!session) {
+        window.location.href = "login.html";
+      } else if (session.role === "admin") {
+        window.location.href = "admin.html";
+      } else if (session.role === "customer") {
+        window.location.href = "profile.html";
+      }
+
+      document.getElementById("farmerWelcome").textContent =
+        "Welcome, " + session.name + " (" + (session.village || session.email) + ")";
+      document.getElementById("fpName").value = session.name || "";
+      document.getElementById("fpVillage").value = session.village || "";
+      document.getElementById("fpPhone").value = session.phone || "";
+      document.getElementById("fpAddress").value = session.address || "";
+      document.getElementById("fpBio").value = session.bio || "";
+
+      document.getElementById("logoutBtn").addEventListener("click", () => {
+        IGStore.logout();
+        window.location.href = "login.html";
+      });
+
+      document.getElementById("farmerProfileForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        await IGStore.updateProfile(session.id, {
+          name: document.getElementById("fpName").value.trim(),
+          village: document.getElementById("fpVillage").value.trim(),
+          phone: document.getElementById("fpPhone").value.trim(),
+          address: document.getElementById("fpAddress").value.trim(),
+          bio: document.getElementById("fpBio").value.trim()
+        });
+        document.getElementById("farmerProfileMsg").innerHTML =
+          '<div class="alert alert-success">Farmer details updated!</div>';
+      });
+
+      let selectedVegPhoto = "";
+      document.getElementById("ovPhoto").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) {
+          selectedVegPhoto = "";
+          document.getElementById("ovPhotoPreview").innerHTML = "";
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          selectedVegPhoto = reader.result;
+          document.getElementById("ovPhotoPreview").innerHTML =
+            `<img src="${selectedVegPhoto}" alt="Preview" style="width:90px; height:90px; object-fit:cover; border-radius:8px; border:1px solid #4CAF50;" />`;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById("offerForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!selectedVegPhoto) {
+          document.getElementById("offerMsg").innerHTML =
+            '<div class="alert alert-error">Please upload a photo of your vegetable.</div>';
+          return;
+        }
+        const res = await IGStore.submitFarmerOffer({
+          farmerId: session.id,
+          vegName: document.getElementById("ovName").value,
+          quantity: document.getElementById("ovQty").value,
+          unit: document.getElementById("ovUnit").value,
+          askingPrice: document.getElementById("ovPrice").value,
+          photo: selectedVegPhoto,
+          notes: document.getElementById("ovNotes").value
+        });
+        if (!res.ok) {
+          document.getElementById("offerMsg").innerHTML =
+            `<div class="alert alert-error">${res.error}</div>`;
+          return;
+        }
+        document.getElementById("offerMsg").innerHTML =
+          '<div class="alert alert-success">Vegetable offer submitted to Instance Gross!</div>';
+        e.target.reset();
+        selectedVegPhoto = "";
+        document.getElementById("ovPhotoPreview").innerHTML = "";
+        await renderMyOffers();
+      });
+
+      function offerBadge(status) {
+        if (status === "Purchased for Warehouse") return '<span class="badge badge-completed">Purchased for Warehouse</span>';
+        if (status === "Declined") return '<span class="badge badge-pending">Declined</span>';
+        return '<span class="badge badge-accepted">Submitted</span>';
+      }
+
+      async function renderMyOffers() {
+        const offers = await IGStore.getFarmerOffers(session.id);
+        const wrap = document.getElementById("myOffersTable");
+        if (offers.length === 0) {
+          wrap.innerHTML = '<p style="color:#666;">You have not submitted any vegetables yet.</p>';
+          return;
+        }
+        wrap.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>Photo</th>
+                <th>Vegetable</th>
+                <th>Available Qty</th>
+                <th>Asking Price</th>
+                <th>Notes</th>
+                <th>Status</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${offers
+                .map(
+                  (o) => `
+                <tr>
+                  <td><img src="${o.photo}" alt="${o.vegName}" style="width:56px; height:56px; object-fit:cover; border-radius:8px;" onerror="this.src='IG-group2.jpg'" /></td>
+                  <td><strong>${o.vegName}</strong></td>
+                  <td>${o.quantity} ${o.unit}</td>
+                  <td>Rs. ${o.askingPrice} / ${o.unit}</td>
+                  <td><small>${o.notes || "-"}</small></td>
+                  <td>${offerBadge(o.status)}</td>
+                  <td><small>${o.createdAt || ""}</small></td>
+                </tr>
+              `
+                )
+                .join("")}
+            </tbody>
+          </table>
+        `;
+      }
+
+      renderMyOffers();
+    </script>
+  </body>
+</html>

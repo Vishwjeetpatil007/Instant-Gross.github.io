@@ -1,0 +1,151 @@
+body{
+    margin: 0;
+    padding: 0;
+    background-color: #fffdf5;
+}
+
+.head{
+    height: 84px;
+    background-color: #4CAF50;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo{
+    height: 78px;
+    margin: 3px 2px 0px 15px;
+    border-radius: 20%;
+}
+
+.navhome{
+    display: flex;
+    gap: 5rem;
+    margin-right: 5rem;
+}
+
+.navhome a{
+    color: white;
+    font-size: 20px;
+    text-decoration: none;
+    font-weight: bold;
+     transition: all 0.3s ease-in-out;
+}
+
+.navhome a {
+  color: white;
+  text-decoration: none;
+  font-weight: bold;
+  position: relative;
+  transition: all 0.3s ease-in-out;
+}
+
+.navhome a::after {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 2px;
+  bottom: -2px;
+  left: 0;
+  background-color: orangered;
+  transition: width 0.5s;
+}
+
+.navhome a:hover::after {
+  width: 100%;
+}
+
+a:hover{
+    color: blue;
+}
+
+.hero{
+    display: flex;
+    justify-content: center;
+}
+
+.field{
+    height: 370px;
+    width: 600px;
+    border-radius: 20px;
+    box-shadow: 0 2px 10px black;
+    background-color: #f5fff5;
+}
+
+form{
+    display: flex;
+    justify-content: space-around;
+}
+
+.order{
+    margin-left: 40px;
+    font-size: 30px;
+    font-weight: bold;
+    margin-bottom: 0;
+}
+
+.des{
+    font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
+    margin-top: 0;
+}
+
+.hero1{
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+}
+
+.d1{
+  color: blueviolet;
+  font-weight: bold;
+  font-size: 25px;
+  font-weight: bold;
+}
+
+.d2 p{
+   font-size: 20px;
+}
+
+.slideshow {
+  width: 800px;
+  height: 500px;
+  margin: 30px auto;
+  padding: 0;
+  position: relative;
+  overflow: hidden;
+  border-radius: 25px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.slideshow:hover {
+  background-color: transparent;
+}
+
+.slides {
+  width: 4000px;
+  height: 100%;
+  display: flex;
+  animation: slide 25s infinite;
+}
+
+.slides img {
+  width: 800px;
+  height: 500px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 25px;
+}
+
+@keyframes slide {
+  0%   { transform: translateX(0); }
+  16%  { transform: translateX(0); }
+  20%  { transform: translateX(-800px); }
+  36%  { transform: translateX(-800px); }
+  40%  { transform: translateX(-1600px); }
+  56%  { transform: translateX(-1600px); }
+  60%  { transform: translateX(-2400px); }
+  76%  { transform: translateX(-2400px); }
+  80%  { transform: translateX(-3200px); }
+  96%  { transform: translateX(-3200px); }
+  100% { transform: translateX(0); }
+}
